@@ -39,6 +39,10 @@
     { id: "shell", name: "Shell", image: "assets/item-shell.png", nameKey: "item-shell" },
   ];
 
+  const WISH_IDS = ["apple", "flower", "moon", "sun", "rainbow", "kite", "icecream", "shell"];
+  const WISH_ITEMS = ITEMS.filter((item) => WISH_IDS.includes(item.id));
+  const WISH_FRIENDS = FRIENDS.slice(0, 5);
+
   const FRIEND_BY_ID = Object.fromEntries(FRIENDS.map((friend) => [friend.id, friend]));
 
   const ACTIVITIES = [
@@ -59,8 +63,8 @@
       icon: { svg: "i-lantern" }, color: "gold",
     },
     {
-      id: "count", name: "Counting Clouds", subtitle: "How many did you see?",
-      icon: { svg: "i-cloud" }, color: "mint",
+      id: "wish", name: "Wish Garden", subtitle: "Who wants what?",
+      icon: { src: "assets/letter-moon.png" }, color: "mint",
     },
   ];
   const ACTIVITY_BY_ID = Object.fromEntries(ACTIVITIES.map((activity) => [activity.id, activity]));
@@ -90,6 +94,7 @@
   const rewardVisual = $("#reward-visual");
   const rewardTitle = $("#reward-title");
   const rewardSubtitle = $("#reward-subtitle");
+  const rewardWord = $("#reward-word");
   const celebration = $("#celebration");
   const celebrationTitle = $("#celebration-title");
   const celebrationMessage = $("#celebration-message");
@@ -396,7 +401,7 @@
       else if (activityId === "windows") buildWindowsRound(round, random);
       else if (activityId === "mirror") buildMirrorRound(round, random);
       else if (activityId === "lantern") buildLanternRound(round, random);
-      else buildCountRound(round, random);
+      else buildWishRound(round, random);
       rounds.push(round);
     }
     return rounds;
@@ -422,8 +427,9 @@
     round.choices = shuffle([hidden, ...distractors], random);
     round.peekMs = Math.max(1400, 4100 - round.level * 320);
     round.answerKeys = [hidden.nameKey, "great-memory"].filter(Boolean);
-    round.rewardTitle = `${hidden.name}!`;
+    round.rewardTitle = `The ${hidden.name.toLowerCase()} was hiding!`;
     round.rewardSubtitle = "What a memory!";
+    round.rewardWord = hidden.name;
     round.rewardVisual = { type: "image", src: hidden.image };
   }
 
@@ -462,6 +468,7 @@
     round.answerKeys = [treasure.nameKey, "great-memory"].filter(Boolean);
     round.rewardTitle = `The ${treasure.name.toLowerCase()} was here!`;
     round.rewardSubtitle = "Mirror Lake magic!";
+    round.rewardWord = treasure.name;
     round.rewardVisual = { type: "image", src: treasure.image };
   }
 
@@ -474,31 +481,53 @@
     round.sequence = sequence;
     round.tray = shuffle(sequence, random);
     round.showMs = Math.max(600, 1150 - round.level * 55);
-    round.answerKeys = ["great-memory"];
+    round.answerKeys = [...sequence.map((item) => item.nameKey).filter(Boolean), "great-memory"];
     round.rewardTitle = "You remembered the order!";
     round.rewardSubtitle = "Lantern light!";
     round.rewardVisual = { type: "symbol", href: "i-lantern" };
   }
 
-  function buildCountRound(round) {
+  function buildWishRound(round) {
     const random = round.random;
-    const max = Math.min(6, 2 + Math.ceil(round.level / 2));
-    const count = 1 + Math.floor(random() * max);
-    const pool = [...favoritePool(), FRIENDS[5], FRIENDS[7]];
-    const cards = [];
-    for (let index = 0; index < count; index += 1) cards.push(pick(pool, random));
-    round.kind = "count";
-    round.count = count;
-    round.cards = cards;
-    round.peekMs = Math.max(950, 2950 - round.level * 230);
-    const candidates = [count, count + 1, count - 1, count + 2]
-      .filter((value) => value >= 1 && value <= 8);
-    round.choices = shuffle([...new Set(candidates)].slice(0, 3), random);
-    if (!round.choices.includes(count)) round.choices[0] = count;
-    round.answerKeys = [`number-${count}`, `count-answer-${count}`];
-    round.rewardTitle = `There were ${count}!`;
-    round.rewardSubtitle = "Counting magic!";
-    round.rewardVisual = { type: "number", value: count };
+    const pairCount = Math.min(WISH_FRIENDS.length, 2 + Math.floor(round.level / 2));
+    const friends = uniqueSample(WISH_FRIENDS, pairCount, random);
+    const items = uniqueSample(WISH_ITEMS, pairCount, random);
+    const pairs = friends.map((friend, index) => ({ friend, item: items[index] }));
+    const target = pick(pairs, random);
+    const mode = round.level === 0 || round.index % 2 === 0 ? "what" : "who";
+    const others = pairs.filter((pair) => pair !== target);
+    let choices;
+    if (mode === "what") {
+      const distractors = others.map((pair) => pair.item);
+      const spare = WISH_ITEMS.filter((item) => !items.some((used) => used.id === item.id));
+      choices = [target.item, ...uniqueSample(distractors, 2, random)];
+      if (choices.length < 3) choices.push(...uniqueSample(spare, 3 - choices.length, random));
+    } else {
+      const distractors = others.map((pair) => pair.friend);
+      const spare = WISH_FRIENDS.filter((friend) => !friends.some((used) => used.id === friend.id));
+      choices = [target.friend, ...uniqueSample(distractors, 2, random)];
+      if (choices.length < 3) choices.push(...uniqueSample(spare, 3 - choices.length, random));
+    }
+    const sentence = `The ${target.friend.name.toLowerCase()} wants the ${target.item.name.toLowerCase()}.`;
+    round.kind = "wish";
+    round.pairs = pairs;
+    round.mode = mode;
+    round.target = target;
+    round.choices = shuffle(choices, random);
+    round.sentence = sentence;
+    round.sentenceKey = `wish-${target.friend.id}-${target.item.id}`;
+    round.questionText = mode === "what"
+      ? `What does the ${target.friend.name.toLowerCase()} want?`
+      : `Who wants the ${target.item.name.toLowerCase()}?`;
+    round.questionKey = mode === "what"
+      ? `wish-what-${target.friend.id}`
+      : `wish-who-${target.item.id}`;
+    round.peekMs = Math.max(2200, 5600 - round.level * 380);
+    round.answerKeys = [round.sentenceKey, "great-memory"];
+    round.rewardTitle = sentence.replace(/.$/, "!");
+    round.rewardSubtitle = "Wish Garden magic!";
+    round.rewardWord = target.item.name;
+    round.rewardVisual = { type: "image", src: target.item.image };
   }
 
   function startLevel(levelIndex) {
@@ -551,7 +580,7 @@
     else if (currentRound.kind === "windows") runWindows(currentRound, token);
     else if (currentRound.kind === "mirror") runMirror(currentRound, token);
     else if (currentRound.kind === "lantern") runLantern(currentRound, token);
-    else runCount(currentRound, token);
+    else runWish(currentRound, token);
   }
 
   function stale(token) { return token !== runToken || currentScreen !== "game"; }
@@ -893,51 +922,98 @@
     });
   }
 
-  async function runCount(round, token) {
+  async function runWish(round, token) {
+    const target = round.target;
     stageContent.innerHTML = `
-      <div class="count-scene">
-        ${round.cards.map((item, index) => `
-          <span class="count-card" style="--i:${index}"><img src="${item.image}" alt="" draggable="false"></span>`).join("")}
+      <div class="wish-board" data-pairs="${round.pairs.length}">
+        ${round.pairs.map((pair, index) => `
+          <div class="wish-pair" data-friend="${pair.friend.id}" data-item="${pair.item.id}" style="--i:${index}">
+            <div class="wish-pair-pictures">
+              <span class="wish-person"><img src="${pair.friend.image}" alt="" draggable="false"><span class="wish-word">${pair.friend.name.toLowerCase()}</span></span>
+              <span class="wish-heart" aria-hidden="true">&hearts;</span>
+              <span class="wish-thing"><img src="${pair.item.image}" alt="" draggable="false"><span class="wish-word">${pair.item.name.toLowerCase()}</span></span>
+            </div>
+            <span class="wish-sentence">The ${pair.friend.name.toLowerCase()} wants the ${pair.item.name.toLowerCase()}.</span>
+          </div>`).join("")}
       </div>
-      <div class="count-cover" aria-hidden="true"><svg viewBox="0 0 80 56"><use href="#i-cloud"></use></svg><span>?</span></div>
-      <div class="count-caption">Look quickly!</div>`;
-    setInstruction("Look quickly!");
-    narrate("count-look");
-    await sleep(FAST ? 100 : round.peekMs);
+      <div class="wish-question" hidden>
+        <span class="wish-question-visual"><img src="${round.mode === "what" ? target.friend.image : target.item.image}" alt="" draggable="false"></span>
+        <span class="wish-question-copy">
+          <span class="wish-question-label">${round.mode === "what" ? "Remember" : "Who?"}</span>
+          <strong>${round.questionText}</strong>
+        </span>
+      </div>
+      <div class="wish-caption">Remember what each friend wants.</div>`;
+    setInstruction("Listen to the wishes!");
+    const pairElements = [...stageContent.querySelectorAll(".wish-pair")];
+    pairElements.forEach((element) => element.classList.add("is-waiting"));
+    const speak = (key, index) => new Promise((resolve) => {
+      const element = pairElements[index];
+      element?.classList.add("is-speaking");
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        element?.classList.remove("is-speaking");
+        element?.classList.add("is-heard");
+        resolve();
+      };
+      window.PoppyAudio?.narrateSequence([key], finish);
+      window.setTimeout(finish, 2800);
+    });
+    if (FAST) {
+      await sleep(120);
+    } else {
+      await Promise.all([speak("wish-look", -1), sleep(700)]);
+      for (let index = 0; index < round.pairs.length; index += 1) {
+        if (guard(token)) return;
+        const pair = round.pairs[index];
+        await Promise.all([
+          speak(`wish-${pair.friend.id}-${pair.item.id}`, index),
+          sleep(900),
+        ]);
+      }
+      await sleep(500);
+    }
     if (guard(token)) return;
 
-    stageContent.classList.add("count-covered");
-    stageContent.querySelector(".count-caption").textContent = "How many did you see?";
-    setInstruction("How many did you see?");
-    narrate("how-many");
-    await sleep(FAST ? 40 : 380);
+    stageContent.classList.add("wish-covered");
+    stageContent.querySelector(".wish-question").hidden = false;
+    stageContent.querySelector(".wish-caption").textContent = round.questionText;
+    setInstruction(round.questionText);
+    narrate(round.questionKey);
+    await sleep(FAST ? 40 : 420);
     if (guard(token)) return;
 
     stageContent.insertAdjacentHTML("beforeend", `
-      <div class="count-choices" role="group" aria-label="How many?">
-        ${round.choices.map((number) => `
-          <button class="answer-button count-choice" type="button" data-correct="${number === round.count}" data-value="${number}" aria-label="${number}">
-            <span class="count-numeral">${number}</span>
+      <div class="wish-choices" role="group" aria-label="${round.questionText}">
+        ${round.choices.map((choice) => `
+          <button class="answer-button wish-choice" type="button" data-correct="${choice.id === (round.mode === "what" ? target.item.id : target.friend.id)}" data-value="${choice.id}" aria-label="${choice.name}">
+            <img src="${choice.image}" alt="" draggable="false"><span>${choice.name}</span>
           </button>`).join("")}
       </div>`);
+    gameScreen.dataset.answer = round.mode === "what" ? target.item.id : target.friend.id;
+    gameScreen.dataset.sequence = round.pairs.map((pair) => `${pair.friend.id}:${pair.item.id}`).join(",");
+    gameScreen.dataset.mode = round.mode;
     acceptingInput = true;
 
     const flashAgain = async () => {
-      stageContent.classList.remove("count-covered");
-      await sleep(FAST ? 60 : 1200);
-      stageContent.classList.add("count-covered");
+      stageContent.classList.remove("wish-covered");
+      await sleep(FAST ? 60 : 1700);
+      stageContent.classList.add("wish-covered");
     };
 
-    $$(".count-choice").forEach((button) => {
+    document.querySelectorAll(".wish-choice").forEach((button) => {
       button.addEventListener("click", () => {
         if (!acceptingInput || guard(token)) return;
-        if (Number(button.dataset.value) === round.count) {
+        if (button.dataset.correct === "true") {
           acceptingInput = false;
           button.classList.add("correct");
-          stageContent.classList.remove("count-covered");
+          stageContent.classList.remove("wish-covered");
+          stageContent.querySelector(`.wish-pair[data-friend="${target.friend.id}"][data-item="${target.item.id}"]`)?.classList.add("is-revealed");
           finishMiniRound(round, token, button);
         } else {
-          gentleWrong(button, token, flashAgain, "How many did you see?");
+          gentleWrong(button, token, flashAgain, round.questionText);
         }
       });
     });
@@ -1019,6 +1095,10 @@
     renderRewardVisual(round.rewardVisual);
     rewardTitle.textContent = round.rewardTitle;
     rewardSubtitle.textContent = round.rewardSubtitle;
+    rewardWord.hidden = !round.rewardWord;
+    rewardWord.innerHTML = round.rewardWord
+      ? `<small>English word</small><em>${round.rewardWord.toLowerCase()}</em>`
+      : "";
     roundReward.hidden = false;
     requestAnimationFrame(() => roundReward.classList.add("show"));
     window.clearTimeout(rewardTimer);

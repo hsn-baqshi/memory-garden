@@ -1,7 +1,7 @@
 {
   "name": "Princess Poppy's Memory Garden",
   "short_name": "Memory Garden",
-  "description": "Five gentle memory games with Princess Poppy, the duck, the cat, the unicorn and the horse.",
+  "description": "Five gentle memory games that teach first English words, with Princess Poppy and her garden friends.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
