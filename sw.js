@@ -1,4 +1,4 @@
-const CACHE_NAME = "memory-garden-v2";
+const CACHE_NAME = "memory-garden-v3";
 const GAME_FILES = [
   "./",
   "./index.html",

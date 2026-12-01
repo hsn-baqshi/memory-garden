@@ -116,6 +116,7 @@
   let rewardTimer = 0;
   let hintTimer = 0;
   let celebrationContext = null;
+  let attemptCounter = 0;
 
   const progress = loadProgress();
 
@@ -386,11 +387,11 @@
     }).join("");
   }
 
-  function createRounds(activityId, levelIndex) {
-    const random = mulberry32(hashSeed(`memory-${activityId}-${levelIndex}`));
+  function createRounds(activityId, levelIndex, attempt) {
+    const random = mulberry32(hashSeed(`memory-${activityId}-${levelIndex}-attempt-${attempt}`));
     const rounds = [];
     for (let index = 0; index < ROUNDS_PER_LEVEL; index += 1) {
-      const round = { activityId, level: levelIndex, index, random: mulberry32(hashSeed(`memory-${activityId}-${levelIndex}-${index}`)) };
+      const round = { activityId, level: levelIndex, index, random: mulberry32(hashSeed(`memory-${activityId}-${levelIndex}-${attempt}-${index}`)) };
       if (activityId === "peek") buildPeekRound(round, random);
       else if (activityId === "windows") buildWindowsRound(round, random);
       else if (activityId === "mirror") buildMirrorRound(round, random);
@@ -507,7 +508,8 @@
     currentLevelIndex = levelIndex;
     currentRoundIndex = 0;
     roundResolved = false;
-    currentRounds = createRounds(activity.id, levelIndex);
+    attemptCounter += 1;
+    currentRounds = createRounds(activity.id, levelIndex, attemptCounter);
     currentRound = null;
     gameChip.textContent = `${activity.name} · Level ${levelIndex + 1}`;
     roundProgress.innerHTML = Array.from({ length: ROUNDS_PER_LEVEL }, () => '<span class="round-dot" aria-hidden="true">★</span>').join("");

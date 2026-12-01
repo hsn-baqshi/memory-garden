@@ -14,7 +14,7 @@ A gentle memory game for toddlers and preschoolers, starring Princess Poppy and 
 | **Lantern Trail** | Watch a line of lantern pictures, then rebuild the order | Ordered recall |
 | **Counting Clouds** | Glance at a group of friends, then choose how many | Quantity memory and subitising |
 
-Each game has **8 levels** and each level has **5 short rounds**. Every level changes the number of items, the peek time, or the number of answer choices, so the difficulty grows gently. All 8 levels in a game are open from the start — a child can play any of them in any order.
+Each game has **8 levels** and each level has **5 short rounds**. Every level changes the number of items, the peek time, or the number of answer choices, so the difficulty grows gently. All 8 levels in a game are open from the start — a child can play any of them in any order. Each replay is freshly arranged, so a child with a strong memory cannot simply memorise last time's answers.
 
 ## Why it suits a strong visual memory
 
