@@ -1213,7 +1213,10 @@
       else if (currentRound.kind === "windows") narrate("windows-watch");
       else if (currentRound.kind === "mirror") narrate(["mirror-look", "where-treasure"]);
       else if (currentRound.kind === "lantern") narrate(["lantern-look", "lantern-order"]);
-      else narrate(["count-look", "how-many"]);
+      else if (currentRound.kind === "wish") {
+        if (acceptingInput) narrate(currentRound.questionKey);
+        else narrate(["wish-look", ...currentRound.pairs.map((pair) => `wish-${pair.friend.id}-${pair.item.id}`)]);
+      }
     });
     nextLevelButton.addEventListener("click", () => {
       const context = celebrationContext;
