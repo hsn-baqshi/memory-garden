@@ -1,0 +1,16 @@
+{
+  "name": "Princess Poppy's Memory Garden",
+  "short_name": "Memory Garden",
+  "description": "Five gentle memory games with Princess Poppy, the duck, the cat, the unicorn and the horse.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f9d7df",
+  "theme_color": "#f8b8ce",
+  "categories": ["games", "kids", "education"],
+  "icons": [
+    { "src": "assets/icon-garden.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "assets/apple-touch-icon.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

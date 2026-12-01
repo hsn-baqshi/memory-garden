@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#f8b8ce">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="description" content="Princess Poppy's Memory Garden: five gentle memory games for toddlers and preschoolers.">
+  <title>Princess Poppy's Memory Garden</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="assets/icon-garden.png">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="home">
+  <svg class="svg-defs" aria-hidden="true">
+    <defs>
+      <symbol id="i-star" viewBox="0 0 40 40"><path d="M20 3.2l5.1 10.4 11.5 1.6-8.3 8.1 2 11.4L20 29.3 9.7 34.7l2-11.4-8.3-8.1 11.5-1.6z" fill="currentColor"/></symbol>
+      <symbol id="i-crown" viewBox="0 0 80 64"><path d="M8 50h64l5-34-18 11L40 7 21 27 3 16z" fill="currentColor"/><rect x="10" y="52" width="60" height="10" rx="5" fill="currentColor"/><circle cx="40" cy="34" r="5" fill="#fff" opacity=".55"/></symbol>
+      <symbol id="i-home" viewBox="0 0 48 48"><path d="M24 5 4 23h7v19h10V30h6v12h10V23h7z" fill="currentColor"/></symbol>
+      <symbol id="i-sound" viewBox="0 0 48 48"><path d="M8 18h8l11-9v30l-11-9H8z" fill="currentColor"/><path d="M33 17a11 11 0 0 1 0 14M38 11a19 19 0 0 1 0 26" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+      <symbol id="i-mute" viewBox="0 0 48 48"><path d="M8 18h8l11-9v30l-11-9H8z" fill="currentColor"/><path d="M33 18l10 12M43 18L33 30" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></symbol>
+      <symbol id="i-lock" viewBox="0 0 48 48"><rect x="8" y="21" width="32" height="23" rx="7" fill="currentColor"/><path d="M15 21v-6a9 9 0 0 1 18 0v6" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="32" r="3" fill="#fff"/></symbol>
+      <symbol id="i-arrow" viewBox="0 0 32 32"><path d="M11 6l12 10-12 10" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" fill="currentColor"/></symbol>
+      <symbol id="i-heart" viewBox="0 0 48 48"><path d="M24 41S5 29 5 17a10 10 0 0 1 19-4 10 10 0 0 1 19 4c0 12-19 24-19 24z" fill="currentColor"/></symbol>
+      <symbol id="i-lantern" viewBox="0 0 64 80"><path d="M32 4v8" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><rect x="16" y="12" width="32" height="9" rx="4" fill="currentColor"/><path d="M13 28c0-4 3-7 7-7h24c4 0 7 3 7 7v26c0 8-7 14-19 14S13 62 13 54z" fill="currentColor" opacity=".9"/><rect x="20" y="68" width="24" height="7" rx="3" fill="currentColor"/><path d="M32 27c5 6 8 10 8 15a8 8 0 0 1-16 0c0-5 3-9 8-15z" fill="#fff" opacity=".75"/></symbol>
+      <symbol id="i-window" viewBox="0 0 64 64"><path d="M12 57V29C12 15 20 7 32 7s20 8 20 22v28" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M32 9v47M14 31h36M14 46h36" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" opacity=".88"/></symbol>
+      <symbol id="i-cloud" viewBox="0 0 80 56"><path d="M21 48a13 13 0 0 1-2-26 18 18 0 0 1 34-5 12 12 0 0 1 6 23 14 14 0 0 1-4 8z" fill="currentColor"/></symbol>
+      <symbol id="i-shell" viewBox="0 0 64 64"><path d="M32 58C14 58 6 44 8 30 10 16 20 6 32 6s22 10 24 24c2 14-6 28-24 28z" fill="currentColor"/><path d="M32 10v44M18 15l7 39M46 15l-7 39M9 31l19 22M55 31L36 53" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/></symbol>
+      <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="M12 0l2.6 9.4L24 12l-9.4 2.6L12 24l-2.6-9.4L0 12l9.4-2.6z" fill="currentColor"/></symbol>
+    </defs>
+  </svg>
+
+  <div id="sparkle-layer" class="sparkle-layer" aria-hidden="true"></div>
+
+  <main>
+    <section id="home-screen" class="screen home-screen" aria-labelledby="game-title">
+      <img class="scene-art" src="assets/memory-bg-wide.png" alt="" draggable="false">
+      <div class="home-scrim" aria-hidden="true"></div>
+      <button id="sound-button" class="icon-button sound-button" type="button" aria-label="Sound on">
+        <svg id="sound-icon" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-sound"></use></svg>
+      </button>
+      <div class="home-content">
+        <header class="title-lockup">
+          <span class="title-eyebrow">Princess Poppy's</span>
+          <h1 id="game-title">Memory Garden</h1>
+          <p class="title-sub">Five little memory games</p>
+        </header>
+
+        <div class="home-stats" aria-label="Your collection">
+          <span class="stat-chip"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-star"></use></svg><strong id="home-stars">0</strong><small>stars</small></span>
+          <span class="stat-chip friend-chip"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-heart"></use></svg><strong id="home-friends">0</strong><small>friends</small></span>
+        </div>
+
+        <div id="activity-grid" class="activity-grid" role="list"></div>
+
+        <div class="home-actions">
+          <button id="continue-button" class="primary-button continue-button" type="button">
+            <span class="continue-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#i-play"></use></svg></span>
+            <span class="continue-copy"><strong id="continue-title">Let's play</strong><small id="continue-subtitle">Peek-a-Boo Meadow</small></span>
+          </button>
+          <button id="treasure-button" class="secondary-button" type="button">
+            <svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-heart"></use></svg>
+            <span>Treasure Book</span>
+            <small id="treasure-count">0 / 10</small>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section id="levels-screen" class="screen levels-screen" aria-labelledby="level-title" hidden>
+      <div class="levels-wrap">
+        <div class="sub-header">
+          <button id="levels-back" class="icon-button back-button" type="button" aria-label="Back to the garden"><svg viewBox="0 0 48 48"><use href="#i-home"></use></svg></button>
+          <div class="sub-title">
+            <span id="level-eyebrow" class="title-eyebrow">Memory game</span>
+            <h2 id="level-title">Peek-a-Boo Meadow</h2>
+            <p id="level-subtitle">Who is hiding?</p>
+          </div>
+          <span class="sub-stars"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-star"></use></svg><strong id="level-stars">0</strong></span>
+        </div>
+        <div id="level-grid" class="level-grid" role="list"></div>
+        <button id="levels-home" class="text-button" type="button">Back to the garden</button>
+      </div>
+    </section>
+
+    <section id="game-screen" class="screen game-screen" aria-label="Memory round" hidden>
+      <img class="game-bg" src="assets/memory-bg-wide.png" alt="" draggable="false">
+      <div class="game-veil" aria-hidden="true"></div>
+      <button id="game-home" class="icon-button game-home" type="button" aria-label="Back to the garden"><svg viewBox="0 0 48 48"><use href="#i-home"></use></svg></button>
+      <button id="game-sound" class="icon-button game-sound" type="button" aria-label="Sound on"><svg viewBox="0 0 48 48"><use href="#i-sound"></use></svg></button>
+      <div class="instruction-pill">
+        <button id="prompt-button" class="prompt-replay" type="button" aria-label="Hear the question again"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#i-sound"></use></svg></button>
+        <span id="instruction-text">Watch carefully!</span>
+      </div>
+      <div id="round-progress" class="round-progress" role="img" aria-label="0 of 5 rounds done"></div>
+      <div id="round-stage" class="round-stage">
+        <div id="stage-content" class="stage-content"></div>
+        <div id="round-reward" class="round-reward" hidden>
+          <div id="reward-visual" class="reward-visual"></div>
+          <div class="reward-copy"><strong id="reward-title">Wonderful!</strong><span id="reward-subtitle">What a memory!</span></div>
+        </div>
+      </div>
+      <div id="game-chip" class="game-chip">Peek-a-Boo Meadow · Level 1</div>
+    </section>
+
+    <section id="treasure-screen" class="screen treasure-screen" aria-labelledby="treasure-title" hidden>
+      <div class="treasure-wrap">
+        <div class="sub-header">
+          <button id="treasure-back" class="icon-button back-button" type="button" aria-label="Back to the garden"><svg viewBox="0 0 48 48"><use href="#i-home"></use></svg></button>
+          <div class="sub-title">
+            <span class="title-eyebrow">Princess Poppy's</span>
+            <h2 id="treasure-title">Treasure Book</h2>
+            <p>Make a new friend every four levels.</p>
+          </div>
+          <span class="sub-stars"><svg viewBox="0 0 40 40" aria-hidden="true"><use href="#i-star"></use></svg><strong id="treasure-stars">0</strong></span>
+        </div>
+        <div id="friend-grid" class="friend-grid" role="list"></div>
+        <button id="treasure-home" class="text-button" type="button">Back to the garden</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="celebration" class="celebration" hidden>
+    <div class="celebration-card" role="dialog" aria-modal="true" aria-labelledby="celebration-title">
+      <div class="celebration-stars" aria-hidden="true"><span>★</span><span>★</span><span>★</span></div>
+      <svg class="celebration-crown" viewBox="0 0 80 64" aria-hidden="true"><use href="#i-crown"></use></svg>
+      <h2 id="celebration-title">Hooray!</h2>
+      <p id="celebration-message">You finished the level!</p>
+      <div id="celebration-friend" class="celebration-friend" hidden>
+        <div id="celebration-friend-visual" class="celebration-friend-visual"></div>
+        <div><strong>New friend!</strong><span id="celebration-friend-name">Duck</span></div>
+      </div>
+      <button id="next-level-button" class="primary-button celebration-next" type="button">Next level</button>
+      <button id="play-again-button" class="secondary-button celebration-again" type="button">Play again</button>
+      <button id="celebration-home" class="text-button celebration-home" type="button">Back to the garden</button>
+    </div>
+  </div>
+
+  <div id="announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
